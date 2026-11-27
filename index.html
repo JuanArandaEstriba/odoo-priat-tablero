@@ -478,7 +478,7 @@ button.hito { cursor: default; } button.hito[data-etapa] { cursor: pointer; }
       <div><h1>Implementación de Odoo</h1><small>Grupo PRIAT · 45 razones sociales</small></div>
     </div>
     <div class="fases" id="fases"></div>
-    <div class="quien"><button class="btn sm" id="paraClaude" title="Copia el estado completo del tablero en texto">Copiar para Claude</button><span id="quien"></span><button class="tema" id="tema" aria-label="Cambiar tema">◐</button></div>
+    <div class="quien"><button class="btn sm" id="btnExportar" title="Arma el tablero como documento para guardarlo en PDF">Exportar PDF</button><button class="btn sm" id="paraClaude" title="Copia el estado completo del tablero en texto">Copiar para Claude</button><span id="quien"></span><button class="tema" id="tema" aria-label="Cambiar tema">◐</button></div>
     <nav class="tabs" id="tabs">
       <a href="#resumen" data-v="resumen">Resumen</a>
       <a href="#empresas" data-v="empresas">Empresas</a>
@@ -1426,11 +1426,13 @@ async function boot() {
   setInterval(() => { if (document.visibilityState === "visible") cargar(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") cargar(); });
   $("#btnCerrar").onclick = () => { cerrarCandado(); render(); toast("Sesión cerrada en este equipo"); };
+  $("#btnExportar").onclick = () => { if (!DK || !RAW) { toast("Primero escribe la contraseña para ver"); return; } if (!window.exportarTablero) { toast("No se pudo cargar el exportador. Recarga la página."); return; } const logo = document.querySelector(".brand svg.logo")?.outerHTML || ""; if (!window.exportarTablero(RAW, logo)) toast("Permite ventanas emergentes para exportar"); };
   $("#paraClaude").onclick = async () => { if (!DK || !RAW) { toast("Primero escribe la contraseña para ver"); return; } const txt = textoParaClaude(); try { await navigator.clipboard.writeText(txt); toast("Copiado. Pégalo en Claude."); } catch { openDrawer("Para Claude", `<textarea class="inp" style="min-height:60vh;font-size:12.5px" readonly>${esc(txt)}</textarea>`, `<span class="faint">Selecciona y copia el texto.</span><button class="btn" data-close-d>Cerrar</button>`); $("#layer").querySelectorAll("[data-close-d]").forEach((el) => el.onclick = closeDrawer); } };
 }
 window.addEventListener("beforeunload", (e) => { if (pending.length || flushing) { e.preventDefault(); e.returnValue = ""; } });
 boot();
 })();
 </script>
+<script src="exportar.js"></script>
 </body>
 </html>
